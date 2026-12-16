@@ -1,0 +1,22 @@
+{
+  "src/Resources/assets/css/admin.css": {
+    "file": "assets/admin-Cjz_nt3P.css",
+    "src": "src/Resources/assets/css/admin.css",
+    "isEntry": true
+  },
+  "src/Resources/assets/css/shop.css": {
+    "file": "assets/shop-K7njZUsr.css",
+    "src": "src/Resources/assets/css/shop.css",
+    "isEntry": true
+  },
+  "src/Resources/assets/fonts/icomoon.woff": {
+    "file": "assets/icomoon-Dn2wgE-s.woff",
+    "src": "src/Resources/assets/fonts/icomoon.woff"
+  },
+  "src/Resources/assets/js/app.js": {
+    "file": "assets/app-l0sNRNKZ.js",
+    "name": "app",
+    "src": "src/Resources/assets/js/app.js",
+    "isEntry": true
+  }
+}

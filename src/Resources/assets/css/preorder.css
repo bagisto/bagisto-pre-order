@@ -1,0 +1,612 @@
+@font-face {
+    font-family: "icomoon";
+    src: url('../fonts/icomoon.woff?kkfb9p') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: block;
+}
+
+[class^="preorder-"],
+[class*=" preorder-"] {
+    /* use !important to prevent issues with browser extensions that change fonts */
+    font-family: 'icomoon' !important;
+    speak: never;
+    font-style: normal;
+    font-weight: normal;
+    font-variant: normal;
+    text-transform: none;
+    line-height: 1;
+    color: #6b7280;
+
+    /* Better Font Rendering =========== */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.preorder-icon:before {
+    content: "\e20";
+}
+
+html.dark [class^="preorder-"],
+html.dark [class*=" preorder-"] {
+    color: #d1d5db;
+}
+
+/**
+ * Pre-order card, shared by the product page and the cart/checkout notice.
+ *
+ * Kept as hand written rules rather than Tailwind utilities: the storefront only ships the
+ * shop theme's compiled utilities, so anything this card needs beyond them (gradients, the
+ * tinted badge, the coloured shadows) has to come from this stylesheet.
+ */
+.preorder-card {
+    border-radius: 12px;
+    background: linear-gradient(135deg, #eef4ff 0%, #f6f3ff 55%, #fff7f2 100%);
+    border: 1px solid #dce6ff;
+    box-shadow: 0 4px 12px -8px rgba(30, 64, 175, 0.35);
+}
+
+.preorder-card-accent {
+    width: 3px;
+    align-self: stretch;
+    background: linear-gradient(180deg, #2563eb 0%, #7c3aed 100%);
+}
+
+.preorder-card-tile {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(140deg, #2563eb 0%, #6d28d9 100%);
+    box-shadow: 0 5px 10px -6px rgba(37, 99, 235, 0.7);
+}
+
+.preorder-card-tile-icon {
+    color: #ffffff;
+    font-size: 17px;
+    line-height: 1;
+}
+
+.preorder-card-eyebrow {
+    background: rgba(37, 99, 235, 0.12);
+    color: #1d4ed8;
+    letter-spacing: 0.08em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10px;
+}
+
+.preorder-card-headline {
+    color: #1e3a8a;
+}
+
+.preorder-card-message {
+    color: #4b5563;
+}
+
+.preorder-card-chip {
+    background: #ffffff;
+    border: 1px solid #e4e9f5;
+    border-radius: 999px;
+    padding: 3px 9px;
+    color: #374151;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+
+.preorder-card-chip-icon {
+    color: #2563eb;
+    font-size: 13px;
+    line-height: 1;
+}
+
+/**
+ * Pre-order panel on the admin order page.
+ *
+ * Hand written for the same reason as the storefront card: the admin theme ships only the
+ * utilities it uses itself, so the tinted status pills, the amount tiles and their dark
+ * variants have to come from here. The class prefix is `pre-order-` rather than `preorder-`
+ * on purpose -- the latter is claimed by the icon font rule at the top of this file.
+ */
+.pre-order-panel {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+html.dark .pre-order-panel {
+    border-color: #374151;
+    background: #1f2937;
+}
+
+.pre-order-panel-head {
+    border-bottom: 1px solid #f1f2f4;
+}
+
+html.dark .pre-order-panel-head {
+    border-bottom-color: #374151;
+}
+
+.pre-order-panel-title {
+    color: #111827;
+    font-weight: 600;
+}
+
+html.dark .pre-order-panel-title {
+    color: #f9fafb;
+}
+
+.pre-order-panel-status {
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.pre-order-panel-status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.pre-order-panel-status-processing {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.pre-order-panel-status-completed {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.pre-order-panel-status-canceled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+html.dark .pre-order-panel-status-pending {
+    background: #422006;
+    color: #fcd34d;
+}
+
+html.dark .pre-order-panel-status-processing {
+    background: #172554;
+    color: #93c5fd;
+}
+
+html.dark .pre-order-panel-status-completed {
+    background: #052e26;
+    color: #6ee7b7;
+}
+
+html.dark .pre-order-panel-status-canceled {
+    background: #450a0a;
+    color: #fca5a5;
+}
+
+.pre-order-panel-link {
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.pre-order-panel-link:hover {
+    text-decoration: underline;
+}
+
+html.dark .pre-order-panel-link {
+    color: #93c5fd;
+}
+
+/* The two orders a pre-order is paid across, and which one is being looked at. */
+/* The storefront shows this on a phone too, where four columns do not fit. */
+.pre-order-panel-scroll {
+    overflow-x: auto;
+}
+
+.pre-order-panel-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.pre-order-panel-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #9ca3af;
+    padding: 8px 16px;
+    border-bottom: 1px solid #f1f2f4;
+    white-space: nowrap;
+}
+
+html.dark .pre-order-panel-table th {
+    color: #6b7280;
+    border-bottom-color: #374151;
+}
+
+.pre-order-panel-table td {
+    padding: 10px 16px;
+    border-bottom: 1px solid #f7f8f9;
+    color: #374151;
+    vertical-align: middle;
+}
+
+html.dark .pre-order-panel-table td {
+    border-bottom-color: #2a3441;
+    color: #d1d5db;
+}
+
+.pre-order-panel-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.pre-order-panel-row-current td {
+    background: #f5f8ff;
+}
+
+html.dark .pre-order-panel-row-current td {
+    background: #16213a;
+}
+
+.pre-order-panel-row-label {
+    font-weight: 600;
+    color: #111827;
+    white-space: nowrap;
+}
+
+html.dark .pre-order-panel-row-label {
+    color: #f9fafb;
+}
+
+.pre-order-panel-amount {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: #111827;
+    white-space: nowrap;
+}
+
+html.dark .pre-order-panel-amount {
+    color: #f9fafb;
+}
+
+.pre-order-panel-here {
+    color: #1d4ed8;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+html.dark .pre-order-panel-here {
+    color: #93c5fd;
+}
+
+.pre-order-panel-state {
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #f3f4f6;
+    color: #6b7280;
+    white-space: nowrap;
+}
+
+html.dark .pre-order-panel-state {
+    background: #111827;
+    color: #9ca3af;
+}
+
+.pre-order-panel-state-done {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+html.dark .pre-order-panel-state-done {
+    background: #052e26;
+    color: #6ee7b7;
+}
+
+.pre-order-panel-subtle {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+html.dark .pre-order-panel-subtle {
+    color: #9ca3af;
+}
+
+/*
+ * On a phone the four columns do not fit, and scrolling sideways hides the very thing the
+ * table exists to show. Below the theme's `sm` breakpoint each row becomes a small stacked
+ * card: the row's own name on top, then the order, the amount and the state, each labelled
+ * from the header cell it lost. Used by the admin order page and the customer's order page
+ * alike, since both render the same partial.
+ */
+@media (max-width: 639px) {
+    .pre-order-panel-scroll {
+        overflow-x: visible;
+    }
+
+    .pre-order-panel-table thead {
+        display: none;
+    }
+
+    .pre-order-panel-table,
+    .pre-order-panel-table tbody,
+    .pre-order-panel-table tr,
+    .pre-order-panel-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .pre-order-panel-table tr {
+        padding: 12px 16px;
+        border-bottom: 1px solid #f1f2f4;
+    }
+
+    html.dark .pre-order-panel-table tr {
+        border-bottom-color: #2a3441;
+    }
+
+    .pre-order-panel-table tr:last-child {
+        border-bottom: 0;
+    }
+
+    .pre-order-panel-table td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0;
+        border: 0;
+        white-space: normal;
+    }
+
+    .pre-order-panel-table td + td {
+        margin-top: 6px;
+    }
+
+    .pre-order-panel-table td[data-label]::before {
+        content: attr(data-label);
+        flex: none;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #9ca3af;
+    }
+
+    html.dark .pre-order-panel-table td[data-label]::before {
+        color: #6b7280;
+    }
+
+    .pre-order-panel-table .pre-order-panel-row-label {
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+
+    /* The tint marks the whole card, not each cell, now that the cells are stacked. */
+    .pre-order-panel-row-current td {
+        background: transparent;
+    }
+
+    .pre-order-panel-row-current {
+        background: #f5f8ff;
+    }
+
+    html.dark .pre-order-panel-row-current {
+        background: #16213a;
+    }
+
+    html.dark .pre-order-panel-row-current td {
+        background: transparent;
+    }
+}
+
+/*
+ * "Available soon" is the state of the reservation, not something the customer can do, so it
+ * is a note rather than the secondary button it used to wear -- a button that answered no
+ * click. Amber because it is a wait, not a failure.
+ */
+.pre-order-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 5px 10px;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    background: #fffbeb;
+    color: #92400e;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+    white-space: normal;
+}
+
+html.dark .pre-order-note {
+    border-color: #78350f;
+    background: #2a1c06;
+    color: #fcd34d;
+}
+
+.pre-order-note-icon {
+    width: 14px;
+    height: 14px;
+    flex: none;
+}
+
+/*
+ * Paying the balance is the only action on the order page, so it is the only thing shaped
+ * like a button. The theme's `primary-button` is sized for a page-level call to action
+ * (`px-8 py-4`), which is too large for a table cell; this keeps its navy and its shape and
+ * scales it to the row. The amount rides along inside the button, because "Complete
+ * Preorder" alone never said what it would cost to press.
+ */
+.pre-order-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 12px;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #131c53 0%, #060c3b 100%);
+    box-shadow:
+        0 1px 2px rgba(6, 12, 59, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        box-shadow 0.2s ease,
+        transform 0.2s ease,
+        background 0.2s ease;
+}
+
+.pre-order-cta:hover {
+    background: linear-gradient(180deg, #1b256b 0%, #0b1350 100%);
+    box-shadow:
+        0 4px 10px rgba(6, 12, 59, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.pre-order-cta:active {
+    box-shadow: 0 1px 2px rgba(6, 12, 59, 0.3);
+    transform: translateY(0);
+}
+
+/* The theme draws no focus ring on a bare anchor, and this one is keyboard reachable. */
+.pre-order-cta:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+html.dark .pre-order-cta {
+    background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+html.dark .pre-order-cta:hover {
+    background: linear-gradient(180deg, #4f8ff7 0%, #2f6fe4 100%);
+}
+
+.pre-order-cta-icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    opacity: 0.9;
+}
+
+.pre-order-cta-label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+}
+
+/* A quiet divider rather than a second colour: the amount is part of the same sentence. */
+.pre-order-cta-amount {
+    padding-left: 7px;
+    border-left: 1px solid rgba(255, 255, 255, 0.28);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.pre-order-cta-arrow {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    opacity: 0.75;
+    transition: transform 0.2s ease;
+}
+
+.pre-order-cta:hover .pre-order-cta-arrow {
+    opacity: 1;
+    transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pre-order-cta,
+    .pre-order-cta-arrow {
+        transition: none;
+    }
+
+    .pre-order-cta:hover {
+        transform: none;
+    }
+
+    .pre-order-cta:hover .pre-order-cta-arrow {
+        transform: none;
+    }
+}
+
+/*
+ * "This order contains preorder items." introduces the whole page, so it reads as a notice
+ * rather than the bare, unstyled sentence it used to be.
+ */
+.pre-order-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid #e5e7eb;
+    border-left: 3px solid #060c3b;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+html.dark .pre-order-banner {
+    border-color: #374151;
+    border-left-color: #2563eb;
+    background: #1f2937;
+    color: #d1d5db;
+}
+
+.pre-order-muted {
+    color: #9ca3af;
+}
+
+html.dark .pre-order-muted {
+    color: #6b7280;
+}
+
+/*
+ * The module's tile under Configuration. Core renders either an image (`icon`) or a class
+ * (`icon_class`) beside a configuration group; this module used to borrow core's own
+ * settings/store.svg, which said "store", not "pre-order". The class carries its own duotone
+ * SVG -- a parcel with a clock, drawn in core's config-icon palette -- as a background, so
+ * the module ships no extra image file and nothing has to be published to `images/`.
+ * Dark mode mirrors what core applies to its own `<img>` icons.
+ */
+.pre-order-cfg-icon {
+    display: inline-block;
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    background-image: var(--pre-order-cfg);
+}
+
+html.dark .pre-order-cfg-icon {
+    mix-blend-mode: exclusion;
+    filter: invert(1);
+}
+
+.pre-order-cfg-settings {
+    --pre-order-cfg: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20180%20180%22%20fill=%22none%22%20stroke=%22%236B7280%22%20stroke-width=%226%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M32%2062h84v76a8%208%200%200%201-8%208H40a8%208%200%200%201-8-8z%22%20fill=%22%23fff%22/%3E%3Cpath%20d=%22M32%2062%2046%2034h56l14%2028z%22%20fill=%22%23E5E7EB%22/%3E%3Cpath%20d=%22M74%2034v28%22/%3E%3Ccircle%20cx=%22124%22%20cy=%22116%22%20r=%2230%22%20fill=%22%23E5E7EB%22/%3E%3Cpath%20d=%22M124%2098v18l13%208%22/%3E%3C/svg%3E");
+}

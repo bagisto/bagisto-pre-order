@@ -2,59 +2,102 @@
 
 namespace Webkul\PreOrder\Helpers;
 
-use Webkul\Product\Repositories\ProductRepository;
 use Carbon\Carbon;
+use Webkul\Product\Repositories\ProductRepository;
 
-/**
- * Product helper
- *
- * @author    Jitendra Singh <jitendra@webkul.com>
- * @copyright 2018 Webkul Software Pvt Ltd (http://www.webkul.com)
- */
 class Product
 {
     /**
-     * ProductRepository object
-     *
-     * @var Product
-    */
-    protected $productRepository;
-
-    /**
      * Create a new customer event listener instance.
      *
-     * @param  Webkul\Product\Repositories\ProductRepository $productRepository
      * @return void
      */
     public function __construct(
-        ProductRepository $productRepository
-    )
+        protected ProductRepository $productRepository,
+    ) {}
+
+    /**
+     * Determine whether an item may bypass stock validation as a pre-order.
+     *
+     * Pre-ordering is only for out-of-stock items, so an allow_preorder product that is
+     * still in stock must be validated against inventory like any other product.
+     *
+     * For configurable products allow_preorder lives on the parent while the stock lives
+     * on the selected variant, hence the separate $stockProduct.
+     *
+     * @param  Product  $product
+     * @param  Product|null  $stockProduct
+     */
+    public function isPreOrderable($product, $stockProduct = null): bool
     {
-        $this->productRepository = $productRepository;
+        if (! $product?->allow_preorder) {
+            return false;
+        }
+
+        if (! core()->getConfigData('pre-order.settings.general.enable_pre_order')) {
+            return false;
+        }
+
+        if (! $this->isWithinPreOrderWindow()) {
+            return false;
+        }
+
+        $stockProduct ??= $product;
+
+        return $stockProduct->totalQuantity() <= 0;
     }
 
     /**
-     * Return preorder variants
+     * Whether the store still accepts pre-orders today.
      *
-     * @param Product $product
+     * The cut-off is inclusive: pre-ordering stops at the end of the configured day. An
+     * unparsable value is ignored rather than closing the store's pre-orders by accident.
      */
-    public function getPreOrderVariants($product)
+    public function isWithinPreOrderWindow(): bool
     {
-        $config = [];
+        $acceptUntil = core()->getConfigData('pre-order.settings.general.accept_until');
 
-        foreach ($product->variants as $variant) {
-            if ($variant->totalQuantity() < 1 && $variant->allow_preorder) {
-                $config[$variant->product_id] = [
-                    'preorder_qty' => $variant->preorder_qty,
-                    'availability_text' => $variant->preorder_availability && Carbon::parse($variant->preorder_availability) > Carbon::now()
-                        ? trans('preorder::app.shop.products.available-on', [
-                                'date' => core()->formatDate(Carbon::parse($variant->preorder_availability), 'F d, Y')
-                            ])
-                        : null
-                ];
-            }
+        if (empty($acceptUntil)) {
+            return true;
         }
 
-        return $config;
+        try {
+            return Carbon::parse($acceptUntil)->endOfDay() >= Carbon::now();
+        } catch (\Exception $e) {
+            report($e);
+
+            return true;
+        }
+    }
+
+    /**
+     * How many units of this product may be pre-ordered.
+     *
+     * The product's own `preorder_qty` wins; the configured maximum applies to products that
+     * do not carry one. `null` means no limit.
+     *
+     * @param  Product  $product
+     */
+    public function getMaxPreOrderQuantity($product): ?int
+    {
+        if (! empty($product->preorder_qty)) {
+            return (int) $product->preorder_qty;
+        }
+
+        $maxQuantity = core()->getConfigData('pre-order.settings.general.max_qty');
+
+        return empty($maxQuantity) ? null : (int) $maxQuantity;
+    }
+
+    /**
+     * Whether the requested quantity fits the pre-order limit.
+     *
+     * @param  Product  $product
+     */
+    public function isWithinPreOrderQuantity($product, int $quantity): bool
+    {
+        $maxQuantity = $this->getMaxPreOrderQuantity($product);
+
+        return $maxQuantity === null || $quantity <= $maxQuantity;
     }
 }

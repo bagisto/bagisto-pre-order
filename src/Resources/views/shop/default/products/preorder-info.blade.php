@@ -1,93 +1,89 @@
-@if ($product->type != 'configurable' && $product->type == 'simple' && $product->totalQuantity() < 1 && $product->allow_preorder && core()->getConfigData('preorder.settings.general.enable_preorder'))
-    <div class="preorder-info">
+@php
+    $preOrderPercent = core()->getConfigData('pre-order.settings.general.pre_order_type') == 'partial'
+        ? core()->getConfigData('pre-order.settings.general.percent')
+        : null;
 
-        @if (core()->getConfigData('preorder.settings.general.preorder_type') == 'partial')
-            @if (core()->getConfigData('preorder.settings.general.percent'))
-                <p style="font-weight: 600;">{{ __('preorder::app.shop.products.percent-to-pay', ['percent' => core()->getConfigData('preorder.settings.general.percent')]) }}</p>
-            @endif
-        @endif
+    $preOrderAvailability = $product->preorder_availability
+        && \Carbon\Carbon::parse($product->preorder_availability) > \Carbon\Carbon::now()
+            ? core()->formatDate(\Carbon\Carbon::parse($product->preorder_availability), 'F d, Y')
+            : null;
 
-        @if (core()->getConfigData('preorder.settings.general.message') != '')
-            <p>{{ core()->getConfigData('preorder.settings.general.message') }}</p>
-        @endif
+    $preOrderHeadline = $preOrderPercent
+        ? trans('pre_order::app.shop.customers.account.orders.percent-to-pay', ['percent' => $preOrderPercent])
+        : null;
 
-        @if ($product->preorder_availability && \Carbon\Carbon::parse($product->preorder_availability) > \Carbon\Carbon::now())
-            <p>
-                {!!
-                    __('preorder::app.shop.products.available-on', [
-                        'date' => core()->formatDate(\Carbon\Carbon::parse($product->preorder_availability), 'F d, Y')
+    $preOrderChip = $preOrderAvailability
+        ? trans('pre_order::app.shop.products.available-on', ['date' => $preOrderAvailability])
+        : null;
+
+    $preOrderMessageText = core()->getConfigData('pre-order.settings.general.message');
+@endphp
+
+@if (
+    $product->type == 'simple'
+    && app(\Webkul\PreOrder\Helpers\Product::class)->isPreOrderable($product)
+)
+    @include('pre_order::components.preorder-card', [
+        'preOrderSpacing' => 'mt-4 max-sm:mt-3',
+        'preOrderHeadline' => $preOrderHeadline,
+        'preOrderMessageText' => $preOrderMessageText,
+        'preOrderChip' => $preOrderChip,
+    ])
+@elseif (
+    $product->type == 'configurable'
+    && core()->getConfigData('pre-order.settings.general.enable_pre_order')
+    && $product->allow_preorder
+    && app(\Webkul\PreOrder\Helpers\Product::class)->isWithinPreOrderWindow()
+)
+    @php
+        $preOrderVariantIds = $product->variants
+            ->filter(fn ($variant) => $variant->getTypeInstance()->totalQuantity() <= 0)
+            ->pluck('id')
+            ->values();
+    @endphp
+
+    @if ($preOrderVariantIds->isNotEmpty())
+        <v-preorder-configurable-label></v-preorder-configurable-label>
+
+        @push('scripts')
+            <script
+                type="text/x-template"
+                id="v-preorder-configurable-label-template"
+            >
+                <div v-show="isPreOrder">
+                    @include('pre_order::components.preorder-card', [
+                        'preOrderSpacing' => 'mt-4 max-sm:mt-3',
+                        'preOrderHeadline' => $preOrderHeadline,
+                        'preOrderMessageText' => $preOrderMessageText,
+                        'preOrderChip' => $preOrderChip,
                     ])
-                !!}
-            </p>
-        @endif
-    </div>
-@elseif ($product->type == 'configurable')
-    <div class="preorder-info" style="display: none">
+                </div>
+            </script>
 
-        @if (core()->getConfigData('preorder.settings.general.preorder_type') == 'partial')
-            @if (core()->getConfigData('preorder.settings.general.percent'))
-                <p style="font-weight: 600;">{{ __('preorder::app.shop.products.percent-to-pay', ['percent' => core()->getConfigData('preorder.settings.general.percent')]) }}</p>
-            @endif
-        @endif
+            <script type="module">
+                app.component('v-preorder-configurable-label', {
+                    template: '#v-preorder-configurable-label-template',
 
-        @if (core()->getConfigData('preorder.settings.general.message') != '')
-            <p>{{ core()->getConfigData('preorder.settings.general.message') }}</p>
-        @endif
+                    data() {
+                        return {
+                            selectedVariant: 0,
+                            preOrderVariantIds: @json($preOrderVariantIds),
+                        };
+                    },
 
-        <p class="availability-text">
-        </p>
-    </div>
+                    computed: {
+                        isPreOrder() {
+                            return this.preOrderVariantIds.includes(Number(this.selectedVariant));
+                        },
+                    },
 
-    @push('scripts')
-
-        <script>
-            var variants = @json(app('Webkul\PreOrder\Helpers\Product')->getPreOrderVariants($product));
-
-            eventBus.$on('configurable-variant-selected-event', function(variantId) {
-                if (typeof variants[variantId] != "undefined") {
-                    $('.preorder-info').show()
-
-                    $('.add-to-buttons .addtocart').hide()
-
-                    $('.add-to-buttons .buynow').hide()
-
-                    $('.add-to-cart-btn').hide()
-
-                    $('.pre-order-btn').show()
-
-                    $('.preorder-info .availability-text').html(variants[variantId]['availability_text'])
-                } else {
-                    $('.preorder-info').hide()
-
-                    $('.add-to-buttons .addtocart').show()
-
-                    $('.add-to-cart-btn').show()
-
-                    $('.add-to-buttons .buynow').show()
-
-                    $('.pre-order-btn').hide()
-                }
-            });
-
-        </script>
-
-    @endpush
+                    created() {
+                        this.$emitter.on('configurable-variant-selected-event', (variantId) => {
+                            this.selectedVariant = variantId;
+                        });
+                    },
+                });
+            </script>
+        @endpush
+    @endif
 @endif
-
-@push('css')
-    <style>
-        .preorder-info {
-            border: 1px solid #d3d3d3;
-            border-left: 4px solid #0031f0;
-            padding: 0 15px;
-        }
-
-        .preorder-info p {
-            -webkit-font-smoothing: auto;
-        }
-
-        .preorder-info p span {
-            font-weight: 600;
-        }
-    </style>
-@endpush

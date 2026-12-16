@@ -2,10 +2,10 @@
 
 return [
     [
-        'key' => 'preorder',
-        'name' => 'preorder::app.admin.layouts.preorder',
-        'route' => 'admin.preorder.preorders.index',
-        'sort' => 3,
-        'icon-class' => 'preorder-icon',
-    ]
+        'key' => 'pre_order',
+        'name' => 'pre_order::app.admin.layouts.pre-order',
+        'route' => 'admin.pre_order.pre_orders.index',
+        'sort' => 4,
+        'icon' => 'preorder-icon',
+    ],
 ];

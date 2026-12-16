@@ -1,36 +1,36 @@
 {
-  "name": "bagisto/bagisto-pre-order",
-  "description": "Allows the customer to pre-order products which are not yet available at the online store.",
-  "keywords": [
-    "bagisto",
-    "product pre order",
-    "pre order"
-  ],
-  "homepage": "https://github.com/bagisto/bagisto-pre-order",
-  "license": "MIT",
-  "authors": [
-    {
-      "name": "Vivek Sharma",
-      "email": "viveksh047@webkul.com",
-      "homepage": "https://bagisto.com",
-      "role": "Developer"
-    }
-  ],
-  "require": {
-    "konekt/concord": "^1.2"
-  },
-  "autoload": {
-    "psr-4": {
-      "Webkul\\PreOrder\\": "src"
-    }
-  },
-  "extra": {
-    "laravel": {
-      "providers": [
-        "Webkul\\PreOrder\\Providers\\PreOrderServiceProvider"
-      ],
-      "aliases": {}
-    }
-  },
-  "minimum-stability": "dev"
+    "name": "bagisto/bagisto-pre-order",
+    "description": "Laravel eCommerce pre-order module comes with very attractive features through which the admin can easily allow their customers/guest users to pre-order the upcoming and also out of stock products. The customers can pay in advance either a complete or partial amount of the product’s price, once the product will be in stock they get their order delivered.",
+    "keywords": [
+        "bagisto",
+        "laravel",
+        "ecommerce",
+        "pre order",
+        "product pre order"
+    ],
+    "homepage": "https://github.com/bagisto/bagisto-pre-order",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Bagisto",
+            "email": "support@bagisto.com"
+        }
+    ],
+    "require": {
+        "php": "^8.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Webkul\\PreOrder\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Webkul\\PreOrder\\Providers\\PreOrderServiceProvider"
+            ],
+            "aliases": {}
+        }
+    },
+    "minimum-stability": "dev"
 }
