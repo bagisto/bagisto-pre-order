@@ -1,0 +1,103 @@
+name: Playwright Tests
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+    inputs:
+      bagisto_version:
+        description: 'Bagisto image version to test against (e.g. 2.5.2 or latest). Defaults to 2.5.2, the supported release.'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  FORCE_COLOR: 1
+
+jobs:
+  playwright_tests:
+    runs-on: ${{ matrix.operating-systems }}
+
+    timeout-minutes: 45
+
+    strategy:
+      fail-fast: false
+      matrix:
+        operating-systems: [ubuntu-24.04]
+        node-version: ["22.13.1"]
+        bagisto: ${{ fromJSON(inputs.bagisto_version && format('["{0}"]', inputs.bagisto_version) || '["2.5.2"]') }}
+        db: [mysql, mariadb, postgres]
+        include:
+          - db: mysql
+            db-label: MySQL
+
+          - db: mariadb
+            db-label: MariaDB
+
+          - db: postgres
+            db-label: PostgreSQL
+
+    name: Pre-Order · Bagisto ${{ matrix.bagisto }} · ${{ matrix.db-label }}
+
+    env:
+      BAGISTO_CONTAINER: bagisto
+      BAGISTO_PORT: 8080
+      BAGISTO_BASE_URL: http://127.0.0.1:8080
+      ACTION_TIMEOUT: 15000
+      NAVIGATION_TIMEOUT: 30000
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Bagisto
+        env:
+          BAGISTO_IMAGE: webkul/bagisto:${{ matrix.bagisto }}-nginx-${{ matrix.db }}
+        run: bash .github/scripts/boot-bagisto.sh
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install Node.js Dependencies
+        working-directory: tests/e2e-pw
+        run: npm install
+
+      - name: Install Playwright Browsers
+        working-directory: tests/e2e-pw
+        run: |
+          sudo apt-get update --allow-releaseinfo-change
+          npm run install:browsers
+
+      - name: Type Check Playwright Tests
+        working-directory: tests/e2e-pw
+        run: npm run typecheck
+
+      - name: Run All Playwright Tests
+        working-directory: tests/e2e-pw
+        run: npm test
+
+      - name: Collect Server Logs
+        if: always()
+        run: |
+          mkdir -p server-logs
+          docker logs "${BAGISTO_CONTAINER}" > server-logs/container.log 2>&1 || true
+          docker cp "${BAGISTO_CONTAINER}:/var/www/bagisto/storage/logs/." server-logs/ 2>/dev/null || true
+
+      - name: Upload Test Results
+        uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: pre-order-results-${{ matrix.bagisto }}-${{ matrix.db }}-${{ github.run_id }}-${{ github.run_number }}
+          path: |
+            tests/e2e-pw/playwright-report
+            tests/e2e-pw/test-results
+            server-logs
+          retention-days: 1
