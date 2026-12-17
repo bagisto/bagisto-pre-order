@@ -1,44 +1,41 @@
-@component('shop::emails.layouts.master')
-<div style="text-align: center;">
-    <a href="{{ config('app.url') }}">
-        <!-- <img src="{{ bagisto_asset('images/logo.svg') }}"> -->
-        <img src="{{ asset('vendor/webkul/ui/assets/images/logo.png') }}" alt="{{ config('app.name') }}"/>
-    </a>
-</div>
+@component('shop::emails.layout')
+    @php
+        $mailProduct = $item->order_item->product;
 
-    <div style="padding: 30px;">
+        /* A guest pays through the tokenised link; a customer goes through their order page. */
+        $mailCompleteUrl = $item->order->is_guest
+            ? route('shop.pre_order.complete', ['token' => $item->token])
+            : route('shop.customers.account.orders.view', ['id' => $item->order_id]);
+    @endphp
 
-        <div style="font-size: 20px;color: #242424;line-height: 30px;margin-bottom: 34px;">
-            <p style="font-size: 16px;color: #5E5E5E;line-height: 24px;">
-                {{ __('preorder::app.mail.in-stock.dear', ['name' => $item->order->customer_full_name]) }},
-            </p>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+        @include('pre_order::emails.partials.heading', [
+            'headline' => trans('pre_order::app.mail.in-stock.subject'),
+            'name' => $item->order->customer_full_name,
+        ])
 
-            <p style="font-size: 16px;color: #5E5E5E;line-height: 24px;">
+        <tr>
+            <td style="padding: 14px 0 0 0; font-size: 16px; line-height: 26px; color: #475467;">
                 {!!
-                    __('preorder::app.mail.in-stock.info', [
-                        'name' => '<a style="color:#0041FF" href="' . route('shop.productOrCategory.index', $item->order_item->product->url_key) . '">' . $item->order_item->product->name . '</a>',
-                        'link' => $item->order->is_guest ? route('preorder.shop.preorder.complete', ['token' => $item->token]) : route('customer.orders.view', ['id' => $item->order_id])
+                    trans('pre_order::app.mail.in-stock.info', [
+                        'name' => $mailProduct
+                            ? '<a style="color: #2563eb; text-decoration: none; font-weight: 600;" href="'.route('shop.product_or_category.index', $mailProduct->url_key).'">'.$item->order_item->name.'</a>'
+                            : $item->order_item->name,
+                        'link' => $mailCompleteUrl,
                     ])
                 !!}
+            </td>
+        </tr>
 
+        @include('pre_order::emails.partials.product', ['item' => $item])
 
-            </p>
-        </div>
+        @if ($item->base_remaining_amount > 0)
+            @include('pre_order::emails.partials.amounts', ['item' => $item, 'showPaid' => true])
 
-        <div style="font-size: 16px;color: #5E5E5E;line-height: 24px;display: inline-block">
-            <p style="font-size: 16px;color: #5E5E5E;line-height: 24px;">
-                {!!
-                    __('shop::app.mail.order.help', [
-                        'support_email' => '<a style="color:#0041FF" href="mailto:' . config('mail.from.address') . '">' . config('mail.from.address'). '</a>'
-                        ])
-                !!}
-            </p>
-
-            <p style="font-size: 16px;color: #5E5E5E;line-height: 24px;">
-                {{ __('shop::app.mail.order.thanks') }}
-            </p>
-        </div>
-
-    </div>
-
+            @include('pre_order::emails.partials.button', [
+                'url' => $mailCompleteUrl,
+                'label' => trans('pre_order::app.mail.reminder.complete'),
+            ])
+        @endif
+    </table>
 @endcomponent

@@ -2,98 +2,117 @@
 
 namespace Webkul\PreOrder\Http\Controllers\Admin;
 
-use Illuminate\Http\Request;
-use Illuminate\Http\Response;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Mail;
-use Webkul\PreOrder\Repositories\PreOrderItemRepository;
+use Illuminate\View\View;
+use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\PreOrder\DataGrids\Admin\PreOrder;
 use Webkul\PreOrder\Mail\ProductInStockNotification;
+use Webkul\PreOrder\Repositories\PreOrderItemRepository;
 
-/**
- * PreOrder controller
- *
- * @author    Jitendra Singh <jitendra@webkul.com>
- * @copyright 2018 Webkul Software Pvt Ltd (http://www.webkul.com)
- */
 class PreOrderController extends Controller
 {
     /**
-     * Contains route related configuration
-     *
-     * @var array
+     * @var int
      */
-    protected $_config;
-
-    /**
-     * PreOrderItemRepository object
-     *
-     * @var array
-     */
-    protected $preOrderItemRepository;
+    public const ONE = 1;
 
     /**
      * Create a new controller instance.
      *
-     * @param  \Webkul\PreOrder\Repositories\PreOrderItemRepository $preOrderItemRepository
      * @return void
      */
-    public function __construct(
-        PreOrderItemRepository $preOrderItemRepository
-    )
-    {
-        $this->_config = request('_config');
-
-        $this->preOrderItemRepository = $preOrderItemRepository;
-    }
+    public function __construct(protected PreOrderItemRepository $preOrderItemRepository) {}
 
     /**
      * Method to populate the seller order page which will be populated.
      *
-     * @return Mixed
+     * @return View
      */
-    public function index($url)
+    public function index()
     {
-        return view($this->_config['view']);
+        if (request()->ajax()) {
+            return datagrid(PreOrder::class)->process();
+        }
+
+        return view('pre_order::admin.pre-orders.index');
     }
 
     /**
-     * Mass notify customers for in stock preorder products
+     * Mass notify customers for in stock Pre-order products.
      *
-     * @return response
+     * @return JsonResponse
      */
     public function notifyCustomer()
     {
-        $data = request()->all();
+        $this->validate(request(), [
+            'indices' => 'required|array',
+            'indices.*' => 'integer|exists:pre_order_items,id',
+        ]);
 
-        if (! isset($data['massaction-type'])) {
-            return redirect()->back();
-        }
+        $preOrderItemIds = request()->input('indices');
 
-        $preOrderItemIds = explode(',', $data['indexes']);
+        $emailStatus = [
+            'success' => [],
+            'fail' => [],
+        ];
 
         foreach ($preOrderItemIds as $preOrderItemId) {
             $preOrderItem = $this->preOrderItemRepository->find($preOrderItemId);
 
-            $result = $this->preOrderItemRepository->canBeComplete($preOrderItem->order_item);
-            
-            if(!$result['isInStock'] || !$result['condition'])
-            {
-                continue;   
+            if (! $preOrderItem) {
+                $emailStatus['fail'][] = $preOrderItemId;
+
+                continue;
             }
 
-            try {
-                
-                Mail::send(new ProductInStockNotification($preOrderItem));
+            $result = $this->preOrderItemRepository->canNotifyAble($preOrderItemId);
 
-                $this->preOrderItemRepository->update([
-                    'email_sent' => 1
-                ], $preOrderItem->id);
-            } catch (\Exception $e) {
+            if (
+                $result
+                && $result['isInStock']
+                && $result['condition']
+            ) {
+                try {
+                    Mail::send(new ProductInStockNotification($preOrderItem));
+
+                    $this->preOrderItemRepository->update([
+                        'email_sent' => self::ONE,
+                        'notified_at' => now(),
+                    ], $preOrderItem->id);
+
+                    $emailStatus['success'][] = $preOrderItemId;
+                } catch (\Exception $e) {
+                    report($e);
+
+                    $emailStatus['fail'][] = $preOrderItemId;
+                }
+            } else {
+                $emailStatus['fail'][] = $preOrderItemId;
             }
         }
 
-        session()->flash('success', trans('preorder::app.admin.preorders.mass-notify-success'));
-
-
-        return redirect()->route($this->_config['redirect']);
+        if (
+            count($emailStatus['success']) > 0
+            && count($emailStatus['fail']) == 0
+        ) {
+            return new JsonResponse([
+                'message' => trans('pre_order::app.admin.pre-orders.mass-notify-success'),
+            ], 200);
+        } elseif (
+            count($emailStatus['success']) == 0
+            && count($emailStatus['fail']) > 0
+        ) {
+            return new JsonResponse([
+                'message' => trans('pre_order::app.admin.pre-orders.mass-notify-error'),
+            ], 500);
+        } else {
+            return new JsonResponse([
+                'message' => trans(
+                    'pre_order::app.admin.pre-orders.mass-notify-partial-success',
+                    ['order_ids' => implode(', ', $emailStatus['fail'])]
+                ),
+            ], 200);
+        }
     }
 }

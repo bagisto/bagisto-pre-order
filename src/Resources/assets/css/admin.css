@@ -1,0 +1,24 @@
+@layer properties, theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "./preorder.css";
+
+@source "../../views/admin";
+@source "../../views/components";
+@source "../../../Config";
+@source "../../../DataGrids";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --breakpoint-sm:  525px;
+    --breakpoint-md:  768px;
+    --breakpoint-lg:  1024px;
+    --breakpoint-xl:  1240px;
+    --breakpoint-2xl: 1920px;
+
+    --color-darkGreen: #40994A;
+    --color-darkBlue:  #0044F2;
+    --color-darkPink:  #F85156;
+}

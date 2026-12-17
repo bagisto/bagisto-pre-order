@@ -1,0 +1,27 @@
+@layer properties, theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "./preorder.css";
+
+@source "../../views/components";
+@source "../../views/shop";
+@source not inline("container");
+
+@theme {
+    --breakpoint-2xl:  1440px;
+    --breakpoint-xl:   1240px;
+    --breakpoint-1180: 1180px;
+    --breakpoint-1060: 1060px;
+    --breakpoint-lg:   1024px;
+    --breakpoint-991:  991px;
+    --breakpoint-868:  868px;
+    --breakpoint-md:   768px;
+    --breakpoint-sm:   525px;
+
+    --color-navyBlue:    #060C3B;
+    --color-lightOrange: #F6F2EB;
+    --color-darkGreen:   #40994A;
+    --color-darkBlue:    #0044F2;
+    --color-darkPink:    #F85156;
+}
